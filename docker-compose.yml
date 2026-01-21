@@ -1,0 +1,37 @@
+services:
+  netbootxyz:
+    image: ghcr.io/netbootxyz/netbootxyz
+    container_name: netbootxyz
+    restart: unless-stopped
+    environment:
+      PUID: ${PUID}
+      PGID: ${PGID}
+      # MENU_VERSION: 1.9.9 # leave blank for latest
+      WEB_APP_PORT: ${WEB_APP_PORT:?}
+    labels:
+      - traefik.enable=true
+      - traefik.http.services.netbootxyz.loadbalancer.server.port=${WEB_APP_PORT:?}
+      - traefik.http.routers.netbootxyz.rule=Host(`netboot.${TRAEFIK_DOMAIN:?}`)
+      - traefik.http.routers.netbootxyz.entrypoints=websecure
+      - traefik.http.routers.netbootxyz.service=netbootxyz
+      - traefik.http.routers.netbootxyz.middlewares=authentik@file
+    networks:
+      - netbootxyz
+      - traefik
+    ports:
+      - ${WEB_APP_PORT:?}:${WEB_APP_PORT:?}
+      - 69:69/udp
+    volumes:
+      - netbootxyz-config:/config
+      - /mnt/netbootxyz:/assets
+    
+
+networks:
+  netbootxyz:
+    name: netbootxyz
+  traefik:
+    external: true
+
+volumes:
+  netbootxyz-config:
+    name: netbootxyz-config
